@@ -94,6 +94,14 @@ function useSeq(name, n, draw, ready = true) {
   }, [ready])
   return imgs
 }
+// Each studio photograph ships at full size and at half size; the browser picks what the screen needs.
+const TALL = ['rl-desk', 'rl-nailhead', 'rl-tufting']
+function srcset(path) {
+  const n = path.match(/rl-[a-z]+/)?.[0]
+  if (!n) return undefined
+  const w = TALL.includes(n) ? 1400 : 2400
+  return `${path.replace('.webp', '-m.webp')} ${w / 2}w, ${path} ${w}w`
+}
 function paint(canvas, imgs, i, band = false) {
   if (!canvas || !imgs) return
   let k = clamp(Math.round(i), 0, imgs.length - 1)
@@ -194,6 +202,7 @@ function Cursor() {
 
 /* ---------- 1. The grounds: the horse runs as you scroll ---------- */
 function Grounds({ open }) {
+  const [still] = useState(reduced)
   const ref = useRef(null)
   const cv = useRef(null)
   const st = useRef({ p: 0, intro: 0 })
@@ -230,10 +239,10 @@ function Grounds({ open }) {
   return (
     <section className="im-grounds im-dark" id="grounds" ref={ref} aria-labelledby="im-grounds-h">
       <canvas ref={cv} className="im-seq" aria-hidden="true" />
-      <picture>
+      {still && <picture>
         <source media="(max-width: 699.98px) and (orientation: portrait)" srcSet="/seq-m/horse/0060.jpg" />
         <img loading="lazy" className="im-seq-poster" src="/seq/horse/0060.jpg" alt="" aria-hidden="true" />
-      </picture>
+      </picture>}
       <div className="im-grounds-shade" />
       <h1 id="im-grounds-h" className="im-sr">Imapel Leather, crafting elegance since 1941</h1>
       <p className="im-grounds-name" aria-hidden="true"><Chars text="IMAPEL" /></p>
@@ -255,6 +264,7 @@ function Grounds({ open }) {
 
 /* ---------- 2. The hall: walk in through the front door ---------- */
 function Hall({ open }) {
+  const [still] = useState(reduced)
   const ref = useRef(null)
   const cv = useRef(null)
   const p = useRef(0)
@@ -286,10 +296,10 @@ function Hall({ open }) {
   return (
     <section className="im-hall im-dark" id="hall" data-land="0.54" ref={ref} aria-labelledby="im-hall-h">
       <canvas ref={cv} className="im-seq" aria-hidden="true" />
-      <picture>
+      {still && <picture>
         <source media="(max-width: 699.98px) and (orientation: portrait)" srcSet="/seq-m/walk/0121.jpg" />
         <img loading="lazy" className="im-seq-poster" src="/seq/walk/0121.jpg" alt="" aria-hidden="true" />
-      </picture>
+      </picture>}
       <div className="im-hall-shade" />
       <p className="im-hall-1" aria-hidden="true"><Chars text="Do come in." /></p>
       <div className="im-hall-2">
@@ -345,7 +355,7 @@ function Library() {
   const p = PIECES[on]
   return (
     <section className="im-library im-dark" id="library" data-land="0.2" ref={ref} aria-labelledby="im-library-h">
-      <img className="im-library-bg" src="/media/rl-library.webp" alt="" aria-hidden="true" />
+      <img loading="lazy" decoding="async" className="im-library-bg" src="/media/rl-library.webp" srcSet={srcset('/media/rl-library.webp')} sizes="100vw" alt="" aria-hidden="true" />
       <div className="im-library-head">
         <h2 id="im-library-h" className="im-h2">From the current collection</h2>
         <p className="im-lede">{RANGE} Four pieces from the studio floor.</p>
@@ -355,7 +365,7 @@ function Library() {
           <li className="im-flow-card" key={x.name}>
             <a href={wa(`Good day, I would like to know more about the ${x.name}.`)} target="_blank" rel="noreferrer" data-cursor="Enquire" aria-label={`Enquire about the ${x.name}`}>
               {x.tag && <span className="im-tag">{x.tag}</span>}
-              <img src={x.img} alt={x.name} />
+              <img loading="lazy" decoding="async" src={x.img} alt={x.name} />
               <span className="im-flow-no" aria-hidden="true">{ROMAN[k]}</span>
             </a>
           </li>
@@ -373,6 +383,20 @@ function Library() {
 /* ---------- 4. The workshop: one button, a running stitch, a row of nails ---------- */
 function Workshop() {
   const ref = useRef(null)
+  const vid = useRef(null)
+  useEffect(() => {
+    const v = vid.current
+    if (!v) return
+    v.muted = true
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        if (!v.src) { v.poster = window.innerWidth < 900 ? '/media/rl-tufting-m.webp' : '/media/rl-tufting.webp'; v.src = '/media/rl-tufting.mp4' }
+        v.play().catch(() => {})
+      } else if (v.src) v.pause()
+    }, { rootMargin: '60% 0px' })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
   useScene(ref, (el) => {
     const d = desktop()
     const tl = gsap.timeline({
@@ -401,7 +425,7 @@ function Workshop() {
         <path className="im-seam-line" mask="url(#im-seam-m)" d="M-20 300 C 240 140, 420 380, 720 230 S 1200 90, 1460 200" />
       </svg>
       <figure className="im-workshop-media">
-        <video src="/media/rl-tufting.mp4" poster="/media/rl-tufting.webp" autoPlay muted loop playsInline aria-hidden="true" />
+        <video ref={vid} muted loop playsInline preload="none" aria-hidden="true" />
         <span className="im-workshop-ring" aria-hidden="true" />
       </figure>
       <div className="im-workshop-text">
@@ -437,7 +461,7 @@ function Services() {
         {SERVICES.map((s, k) => (
           <li className="im-folio" key={s.name} style={{ '--k': k }}>
             <div className="im-folio-in">
-              <img src={s.img} alt="" />
+              <img loading="lazy" decoding="async" src={s.img} srcSet={srcset(s.img)} sizes="(max-width: 760px) 100vw, 60vw" alt="" />
               <div className="im-folio-text">
                 <span className="im-folio-no" aria-hidden="true">{ROMAN[k]}</span>
                 <h3>{s.name}</h3>
@@ -540,7 +564,7 @@ function Salon() {
     <section className="im-salon im-dark" id="salon" data-land="0.95" ref={ref} aria-labelledby="im-salon-h">
       <div className="im-salon-door" aria-hidden="true"><span /><span /><span /><span /></div>
       <div className="im-salon-view">
-        <img className="im-salon-img" src="/media/rl-hotel.webp" alt="A grand hotel lounge furnished with tobacco leather club chairs and a deep-buttoned leather sofa" />
+        <img loading="lazy" decoding="async" className="im-salon-img" src="/media/rl-hotel.webp" srcSet={srcset('/media/rl-hotel.webp')} sizes="100vw" alt="A grand hotel lounge furnished with tobacco leather club chairs and a deep-buttoned leather sofa" />
         <div className="im-salon-shade" />
       </div>
       <svg className="im-plate" viewBox="0 0 100 160" aria-hidden="true">
@@ -590,7 +614,7 @@ function Study() {
         </div>
       </div>
       <figure className="im-study-img">
-        <img src="/media/rl-desk.webp" alt="A mahogany desk with a navy leather blotter, a brass lamp and an open leather swatch book" />
+        <img loading="lazy" decoding="async" src="/media/rl-desk.webp" srcSet={srcset('/media/rl-desk.webp')} sizes="(max-width: 760px) 100vw, 45vw" alt="A mahogany desk with a navy leather blotter, a brass lamp and an open leather swatch book" />
       </figure>
     </section>
   )

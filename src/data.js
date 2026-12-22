@@ -36,10 +36,10 @@ export const SERVICES = [
 ]
 
 export const HIDES = [
-  { name: 'Oxblood', kind: 'Full grain, pull-up', img: '/media/hide1.webp', chip: '#5a1a1c' },
-  { name: 'Onyx', kind: 'Nubuck, brushed', img: '/media/hide2.webp', chip: '#1c1b1a' },
-  { name: 'Tobacco', kind: 'Waxed, crackle finish', img: '/media/hide3.webp', chip: '#7a4a26' },
-  { name: 'Peacock', kind: 'Aniline, deep teal', img: '/media/hide4.webp', chip: '#2f5d62' },
+  { name: 'Oxblood', kind: 'Full grain, pull-up', img: '/media/hide1-m.webp', chip: '#5a1a1c' },
+  { name: 'Onyx', kind: 'Nubuck, brushed', img: '/media/hide2-m.webp', chip: '#1c1b1a' },
+  { name: 'Tobacco', kind: 'Waxed, crackle finish', img: '/media/hide3-m.webp', chip: '#7a4a26' },
+  { name: 'Peacock', kind: 'Aniline, deep teal', img: '/media/hide4-m.webp', chip: '#2f5d62' },
 ]
 
 // The wider range, shown as chips only.
