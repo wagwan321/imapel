@@ -39,19 +39,38 @@ const seqDir = () => {
   if (w < 700 && h > w) return 'seq-m'
   return Math.max(w, h) <= 1180 ? 'seq-t' : 'seq'
 }
+// Frames arrive in the order they are needed, six at a time: the opening stride first,
+// then every eighth frame so the whole film scrubs at once, then the gaps fill in.
+const INTRO = 18
+function order(n) {
+  const seen = new Set(), out = []
+  const add = (i) => { if (i < n && !seen.has(i)) { seen.add(i); out.push(i) } }
+  for (let i = 0; i < INTRO; i++) add(i)
+  for (const step of [8, 4, 2, 1]) for (let i = 0; i < n; i += step) add(i)
+  return out
+}
 const seqCache = {}
 function loadSeq(name, n) {
   const dir = seqDir()
   const key = `${dir}/${name}`
   if (seqCache[key]) return seqCache[key]
-  const imgs = Array.from({ length: n }, (_, i) => {
-    const im = new Image()
-    im.decoding = 'async'
+  const imgs = Array.from({ length: n }, () => { const im = new Image(); im.decoding = 'async'; return im })
+  const queue = order(n)
+  const next = () => {
+    const i = queue.shift()
+    if (i === undefined) return
+    const im = imgs[i]
+    im.onload = im.onerror = () => {
+      im.done = true
+      // Decode ahead, off the main thread, so a frame is ready the moment the scroll asks for it.
+      im.decode?.().catch(() => {})
+      next()
+    }
     im.src = `/${dir}/${name}/${String(i + 1).padStart(4, '0')}.jpg`
-    // Decode ahead, off the main thread, so a frame is ready the moment the scroll asks for it.
-    im.decode?.().catch(() => {})
-    return im
-  })
+  }
+  for (let c = 0; c < 6; c++) next()
+  // Ready to play: the opening stride and a frame every eighth of the way.
+  imgs.ready = () => imgs.every((im, i) => (i >= INTRO && i % 8) || im.done)
   imgs.band = dir === 'seq-m' ? 1 : 0.74
   seqCache[key] = imgs
   return imgs
@@ -213,7 +232,7 @@ function Grounds({ open }) {
       <canvas ref={cv} className="im-seq" aria-hidden="true" />
       <picture>
         <source media="(max-width: 699.98px) and (orientation: portrait)" srcSet="/seq-m/horse/0060.jpg" />
-        <img className="im-seq-poster" src="/seq/horse/0060.jpg" alt="" aria-hidden="true" loading="lazy" />
+        <img loading="lazy" className="im-seq-poster" src="/seq/horse/0060.jpg" alt="" aria-hidden="true" />
       </picture>
       <div className="im-grounds-shade" />
       <h1 id="im-grounds-h" className="im-sr">Imapel Leather, crafting elegance since 1941</h1>
@@ -269,7 +288,7 @@ function Hall({ open }) {
       <canvas ref={cv} className="im-seq" aria-hidden="true" />
       <picture>
         <source media="(max-width: 699.98px) and (orientation: portrait)" srcSet="/seq-m/walk/0121.jpg" />
-        <img className="im-seq-poster" src="/seq/walk/0121.jpg" alt="" aria-hidden="true" loading="lazy" />
+        <img loading="lazy" className="im-seq-poster" src="/seq/walk/0121.jpg" alt="" aria-hidden="true" />
       </picture>
       <div className="im-hall-shade" />
       <p className="im-hall-1" aria-hidden="true"><Chars text="Do come in." /></p>
@@ -595,7 +614,7 @@ function Gram() {
         {GRAM.map((g) => (
           <li key={g.href}>
             <a href={g.href} target="_blank" rel="noreferrer" data-cursor="View">
-              <img src={g.img} alt={g.alt} loading="lazy" width="480" height="640" />
+              <img loading="lazy" src={g.img} alt={g.alt} width="480" height="640" />
             </a>
           </li>
         ))}
@@ -705,9 +724,10 @@ export default function App() {
     const horse = loadSeq('horse', HORSE_N)
     const id = setInterval(() => {
       const t = performance.now() - t0
-      const shown = horse.filter((im) => im.complete).length / HORSE_N
+      const need = horse.filter((im, i) => i < 18 || i % 8 === 0)
+      const shown = need.filter((im) => im.done).length / need.length
       setPct(shown)
-      if ((shown >= 0.5 && t > 2000) || t > 8000) {
+      if ((horse.ready() && t > 1600) || t > 7000) {
         clearInterval(id); setPct(1)
         setTimeout(() => setOpen(true), 350)
       }
