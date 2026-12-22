@@ -1,4 +1,5 @@
-// Facts taken from imapel.com (December 2026). Stock tags change; confirm before launch.
+// Facts from imapel.com and @imapelleather on Instagram (December 2026). Stock tags change; confirm before launch.
+// WhatsApp: the Instagram bio link opens the Imapel Leather business account on +961 76 377 770.
 export const PHONE_MOBILE = '+961 76 377 770'
 export const PHONE_LAND = '+961 1 269 969'
 export const EMAIL = 'info@imapel.com'
@@ -16,11 +17,15 @@ export const PIECES = [
   { name: 'Modern Leather Chair', tag: 'Last piece', img: `${CDN}/3eaf6977-1545-446b-9308-cd96a68552d2/1.jpeg?format=1000w`, href: 'https://www.instagram.com/p/DEkQfyRPr8j/' },
 ]
 
+// The six latest posts on @imapelleather (December 2026).
+const IG = 'https://www.instagram.com/p'
 export const GRAM = [
-  `${CDN}/da0dbd2a-bf40-4849-835a-f3ecfdb04ea1/114.jpg?format=750w`,
-  `${CDN}/e299ebaf-b5a6-4144-854b-044c0aa666af/1.jpg?format=750w`,
-  `${CDN}/c341f6a3-8e73-4075-9f5e-daabb783edc8/127.jpg?format=750w`,
-  `${CDN}/67cc70ce-25f2-4d2b-a15f-236840c8ea4c/Post_125.jpg?format=750w`,
+  { img: '/media/gram/ig1.jpg', href: `${IG}/DhNKNXqgms7/`, alt: 'An oxblood Chesterfield sofa in a panelled study under a horse portrait' },
+  { img: '/media/gram/ig2.jpg', href: `${IG}/DhFb6_lgmeZ/`, alt: 'A hand resting on the arm of a cognac leather sofa' },
+  { img: '/media/gram/ig3.jpg', href: `${IG}/Dg7Iuzqgjs3/`, alt: 'A navy leather club armchair beside a black horse' },
+  { img: '/media/gram/ig4.jpg', href: `${IG}/DgpHJ3HAgWz/`, alt: 'A channel-tufted tan leather armchair by a fireplace' },
+  { img: '/media/gram/ig5.jpg', href: `${IG}/DghYsiIAj8t/`, alt: 'A hunter green leather sofa beneath equestrian paintings' },
+  { img: '/media/gram/ig6.jpg', href: `${IG}/DgcPLuJgpsT/`, alt: 'A diamond-tufted leather wing chair in the desert with horses' },
 ]
 
 export const SERVICES = [
@@ -41,3 +46,5 @@ export const HIDES = [
 export const CHIPS = ['#2a1210', '#5a1a1c', '#7d2a24', '#9a4a2c', '#b0703c', '#c79a62', '#d9c2a0', '#ece3d2', '#8b8478', '#4b4a45', '#1c1b1a', '#1d2a3f', '#2b3f5c', '#2f5d62', '#27423a', '#3e5a3a', '#6b6a3a', '#7a4a26', '#5b3a26', '#3a2a22']
 
 export const GCC = ['Saudi Arabia', 'Qatar', 'Oman', 'United Arab Emirates', 'Bahrain', 'Kuwait']
+// From the Instagram story highlights.
+export const RANGE = 'Sofas, armchairs, Chesterfields, chairs, benches and cigar lounge furniture.'

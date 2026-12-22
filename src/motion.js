@@ -4,6 +4,10 @@ import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 
 gsap.registerPlugin(ScrollTrigger)
+// A phone's address bar sliding in and out must not re-measure every scene mid-scroll.
+ScrollTrigger.config({ ignoreMobileResize: true })
+// Dozens of letters animate at once: keep them out of their own GPU layers (the big moving images ask for theirs in CSS).
+gsap.config({ force3D: false })
 
 export const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -11,13 +15,17 @@ let lenis = null
 
 // Weighted, inertial scrolling that drives every ScrollTrigger on the page.
 export function startSmoothScroll() {
-  if (reduced() || lenis) return () => {}
-  lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true })
-  window.__lenis = lenis
-  lenis.on('scroll', ScrollTrigger.update)
-  const tick = (t) => lenis.raf(t * 1000)
-  gsap.ticker.add(tick)
-  gsap.ticker.lagSmoothing(0)
+  if (lenis) return () => {}
+  const calm = reduced()
+  let tick = null
+  if (!calm) {
+    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true })
+    window.__lenis = lenis
+    lenis.on('scroll', ScrollTrigger.update)
+    tick = (t) => lenis.raf(t * 1000)
+    gsap.ticker.add(tick)
+    gsap.ticker.lagSmoothing(0)
+  }
   const onClick = (e) => {
     const a = e.target.closest('a[href^="#"]')
     if (!a) return
@@ -26,13 +34,23 @@ export function startSmoothScroll() {
     const el = document.querySelector(id)
     if (!el) return
     e.preventDefault()
-    lenis.scrollTo(el, { offset: -70, duration: 1.6 })
+    // A pinned room is entered at the moment it reads best (data-land), not at its black first frame.
+    const pin = ScrollTrigger.getAll().find((t) => t.trigger === el && t.pin)
+    const land = parseFloat(el.dataset.land || 0)
+    const top = el.getBoundingClientRect().top + window.scrollY
+    const head = el.querySelector('h2')
+    // Unpinned rooms land with their heading a third of the way down, never above the room itself.
+    const y = pin ? pin.start + (pin.end - pin.start) * land
+      : el.id === 'grounds' ? 0
+      : head ? Math.max(top - 70, head.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3) : top - 70
+    if (lenis) lenis.scrollTo(Math.max(0, y), { duration: 1.6 })
+    else window.scrollTo({ top: Math.max(0, y), behavior: 'auto' })
   }
   document.addEventListener('click', onClick)
   return () => {
     document.removeEventListener('click', onClick)
-    gsap.ticker.remove(tick)
-    lenis.destroy()
+    if (tick) gsap.ticker.remove(tick)
+    lenis?.destroy()
     lenis = null
   }
 }
