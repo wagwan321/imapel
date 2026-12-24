@@ -35,13 +35,15 @@ export function startSmoothScroll() {
     if (!el) return
     e.preventDefault()
     // A pinned room is entered at the moment it reads best (data-land), not at its black first frame.
-    const pin = ScrollTrigger.getAll().find((t) => t.trigger === el && t.pin)
+    // A room can live inside another room's pinned scene (data-scene): land partway through that pin.
+    const host = el.dataset.scene ? document.getElementById(el.dataset.scene) : el
+    const pin = ScrollTrigger.getAll().find((t) => t.trigger === host && t.pin)
     const land = parseFloat(el.dataset.land || 0)
     const top = el.getBoundingClientRect().top + window.scrollY
     const head = el.querySelector('h2')
     // Unpinned rooms land with their heading a third of the way down, never above the room itself.
-    const y = pin ? pin.start + (pin.end - pin.start) * land
-      : el.id === 'grounds' ? 0
+    const y = el.id === 'grounds' ? 0
+      : pin ? pin.start + (pin.end - pin.start) * land
       : head ? Math.max(top - 70, head.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3) : top - 70
     if (lenis) lenis.scrollTo(Math.max(0, y), { duration: 1.6 })
     else window.scrollTo({ top: Math.max(0, y), behavior: 'auto' })

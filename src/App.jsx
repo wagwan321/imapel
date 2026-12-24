@@ -14,7 +14,7 @@ import {
 const YEARS = new Date().getFullYear() - 1941
 const ROMAN = ['I', 'II', 'III', 'IV']
 const ROOMS = [
-  ['grounds', 'The grounds'], ['library', 'The collection'], ['hall', 'The house'], ['workshop', 'The workshop'],
+  ['grounds', 'The grounds'], ['hall', 'The house'], ['library', 'The collection'], ['workshop', 'The workshop'],
   ['services', 'The commissions'], ['leathers', 'The leather room'], ['salon', 'The salon'], ['study', 'The study'], ['contact', 'The drawing room'],
 ]
 const desktop = () => window.matchMedia('(min-width: 900px)').matches
@@ -95,150 +95,173 @@ function Cursor() {
   )
 }
 
-/* ---------- 1. The grounds: what the house makes, over a galloping horse ---------- */
-// The gallop plays by itself as a short looping film, so the first screen is understood before any scrolling.
+/* ---------- 1. The house: the gallop becomes a painting, the painting becomes the library ---------- */
+// The horse film fills the first screen. Scrolling pulls the camera back until the film is the
+// painting over the library fireplace; the house tells its story in that room, then the room
+// dims to a showroom where the pieces turn one by one. One pin, one continuous shot.
+const ROOM_W = 2400, ROOM_H = 1350
+// The canvas inside the gilt frame over the fireplace, in the library photograph's own pixels.
+const CANVAS = { x: 1081, y: 233, w: 240, h: 176 }
 const portraitPhone = () => window.innerWidth < 700 && window.innerHeight > window.innerWidth
-const thumb = (url) => url.replace(/format=\d+w/, 'format=300w')
-function Grounds({ open }) {
+function House() {
   const ref = useRef(null)
+  const room = useRef(null)
   const vid = useRef(null)
+  const [on, setOn] = useState(0)
   const [m] = useState(portraitPhone)
   const [still] = useState(reduced)
+
   useEffect(() => {
     const v = vid.current
     if (!v || still) return
     v.muted = true
     v.play().catch(() => {})
-    // Once the horse is scrolled away it stops decoding, so the rest of the house scrolls freely.
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause() })
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !v.__rest) v.play().catch(() => {}); else v.pause() })
     io.observe(v)
     return () => io.disconnect()
   }, [])
-  useEffect(() => {
-    if (!open || still) return
-    gsap.fromTo('.im-grounds-name .ch', { y: 0, yPercent: 115 }, { y: 0, yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.04 })
-  }, [open])
-  useScene(ref, (el) => {
-    gsap.to('.im-grounds-in', { yPercent: -14, opacity: 0, ease: 'none', scrollTrigger: { trigger: el, start: 'top top', end: 'bottom 25%', scrub: true } })
-  })
-  return (
-    <section className="im-grounds im-dark" id="grounds" ref={ref} aria-labelledby="im-grounds-h">
-      <video ref={vid} className="im-film" src={m ? '/film/horse-m.mp4' : '/film/horse.mp4'} poster={m ? '/film/horse-m.jpg' : '/film/horse.jpg'} muted loop playsInline autoPlay={!still} preload="auto" aria-hidden="true" />
-      <div className="im-grounds-shade" />
-      <div className="im-grounds-in">
-        <h1 id="im-grounds-h" className="im-sr">Imapel Leather: luxury leather furniture, handcrafted in Beirut since 1941</h1>
-        <p className="im-grounds-name" aria-hidden="true"><Chars text="IMAPEL" /></p>
-        <div className="im-grounds-offer">
-          <p className="im-grounds-what">Luxury leather furniture, handcrafted in Beirut since 1941.</p>
-          <ul className="im-grounds-pieces" aria-label="From the collection">
-            {PIECES.map((x) => (
-              <li key={x.name}><a href="#library" aria-label={`See the ${x.name}`}><img src={thumb(x.img)} alt="" width="96" height="120" /></a></li>
-            ))}
-          </ul>
-          <p className="im-grounds-sub">Sofas <i /> Armchairs <i /> Chesterfields <i /> Bespoke</p>
-          <div className="im-ctas">
-            <a className="im-btn im-btn-cream" href="#library" data-magnetic>See the collection</a>
-            <a className="im-link im-link-cream" href="#contact">Reserve a consultation <Arrow /></a>
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
 
-/* ---------- 2. The house: the hall, its story and its numbers ---------- */
-function Hall() {
-  const ref = useRef(null)
   useScene(ref, (el) => {
-    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 65%', once: true } })
-    tl.fromTo('.im-hall-2 .ln > span', { y: 0, yPercent: 105 }, { y: 0, yPercent: 0, stagger: 0.08, duration: 0.9, ease: 'power3.out' })
-      .fromTo('.im-hall-2 p', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 0.2)
-      .fromTo('.im-hall-3 li', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.08, duration: 0.7, ease: 'power3.out' }, 0.3)
-    el.querySelectorAll('[data-count]').forEach((n) => {
-      const o = { v: 0 }
-      tl.to(o, { v: +n.dataset.count, duration: 1.4, ease: 'power2.out', onUpdate: () => { n.textContent = Math.round(o.v) } }, 0.4)
-    })
-  })
-  return (
-    <section className="im-hall im-dark" id="hall" ref={ref} aria-labelledby="im-hall-h">
-      <picture>
-        <source media="(max-width: 699.98px) and (orientation: portrait)" srcSet="/film/hall-m.jpg" />
-        <img className="im-hall-img" loading="lazy" decoding="async" src="/film/hall.jpg" srcSet="/film/hall-t.jpg 1200w, /film/hall.jpg 1600w" sizes="100vw" alt="" aria-hidden="true" />
-      </picture>
-      <div className="im-hall-shade" />
-      <div className="im-hall-2">
-        <h2 id="im-hall-h" className="im-display">
-          <span className="ln"><span>Born in Beirut.</span></span>{' '}
-          <span className="ln"><span><em>No middlemen involved.</em></span></span>
-        </h2>
-        <p>Since 1941, Imapel has been where luxury meets personalisation. With roots in Beirut and Muscat, the house makes bespoke leather furniture by hand, in the finest Italian leather, for homes, hotels and cigar lounges, shipped worldwide.</p>
-      </div>
-      <ul className="im-hall-3">
-        <li><strong><span data-count={YEARS}>{YEARS}</span> years</strong><span>Making leather furniture since 1941</span></li>
-        <li><strong><span data-count="400">400</span> and more</strong><span>Leather colours and textures</span></li>
-        <li><strong>For life</strong><span>Guarantee on frames and springs</span></li>
-      </ul>
-    </section>
-  )
-}
+    const r = room.current, v = vid.current
+    // Camera: where the painting sits on screen at the start (filling it) and at rest (in the room).
+    let g = {}
+    const fit = () => {
+      const vw = window.innerWidth, vh = el.clientHeight
+      const k = Math.max(vw / ROOM_W, vh / ROOM_H)
+      const W = ROOM_W * k, H = ROOM_H * k, L = (vw - W) / 2, T = (vh - H) / 2
+      Object.assign(r.style, { width: `${W}px`, height: `${H}px`, left: `${L}px`, top: `${T}px` })
+      const px = (CANVAS.x + CANVAS.w / 2) * k, py = (CANVAS.y + CANVAS.h / 2) * k, pw = CANVAS.w * k, ph = CANVAS.h * k
+      const tall = vw < 700 && vh > vw
+      g = {
+        L, T, px, py,
+        s0: tall ? (vw * 0.76) / pw : Math.max(vw / pw, vh / ph) * 1.03,
+        from: tall ? [vw / 2, vh * 0.25] : [vw / 2, vh / 2],
+        to: [L + px, T + py],
+      }
+    }
+    const cam = { z: 0 }
+    const shoot = () => {
+      const z = cam.z, S = Math.pow(g.s0, 1 - z)
+      const cx = g.from[0] + (g.to[0] - g.from[0]) * z, cy = g.from[1] + (g.to[1] - g.from[1]) * z
+      r.style.transform = `translate3d(${cx - g.L - S * g.px}px, ${cy - g.T - S * g.py}px, 0) scale(${S})`
+    }
+    fit(); shoot()
+    const refit = () => { fit(); shoot() }
+    ScrollTrigger.addEventListener('refreshInit', refit)
 
-/* ---------- 3. The library: the pieces turn on a curved gallery ---------- */
-function Library() {
-  const ref = useRef(null)
-  const [on, setOn] = useState(0)
-  useScene(ref, (el) => {
+    // The pieces turn on a curved gallery.
     const cards = gsap.utils.toArray('.im-flow-card', el)
     const step = () => Math.min(window.innerWidth * (desktop() ? 0.27 : 0.62), 440)
     const place = (pos) => {
       cards.forEach((c, k) => {
-        const o = k - pos
-        const a = Math.abs(o)
-        gsap.set(c, {
-          x: o * step(), z: -a * 320, rotateY: clamp(-o * 34, -62, 62),
-          opacity: clamp(1.9 - a, 0, 1), zIndex: 10 - Math.round(a),
-        })
+        const o = k - pos, a = Math.abs(o)
+        gsap.set(c, { x: o * step(), z: -a * 320, rotateY: clamp(-o * 34, -62, 62), opacity: clamp(1.9 - a, 0, 1), zIndex: 10 - Math.round(a) })
       })
-      setOn((v) => { const k = clamp(Math.round(pos), 0, PIECES.length - 1); return v === k ? v : k })
+      setOn((x) => { const k = clamp(Math.round(pos), 0, PIECES.length - 1); return x === k ? x : k })
     }
     place(0)
+
     const tl = gsap.timeline({
       defaults: { ease: 'none' },
       scrollTrigger: {
-        trigger: el, start: 'top top', end: '+=150%', pin: true, scrub: 0.4, anticipatePin: 1,
-        onUpdate: (s) => place(clamp((s.progress - 0.14) / 0.76, 0, 1) * (PIECES.length - 1)),
+        trigger: el, start: 'top top', end: '+=340%', pin: true, scrub: 0.4, anticipatePin: 1,
+        onUpdate: (st) => {
+          place(clamp((st.progress - 0.58) / 0.34, 0, 1) * (PIECES.length - 1))
+          // Once the showroom has dimmed the room, the painting rests.
+          const rest = st.progress > 0.53
+          if (rest !== !!v.__rest) { v.__rest = rest; if (rest) v.pause(); else v.play().catch(() => {}) }
+        },
       },
     })
-    // Animating a blur is costly on phones, so there the room is simply veiled.
-    if (desktop()) tl.fromTo('.im-library-bg', { filter: 'blur(0px) brightness(0.9)', scale: 1 }, { filter: 'blur(14px) brightness(0.3)', scale: 1.08, duration: 0.14 }, 0)
-    tl.fromTo('.im-library-head > *', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.02, duration: 0.08 }, 0.05)
-      .fromTo('.im-flow', { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' }, 0.06)
-      .fromTo('.im-flow-caption', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.12)
-      .fromTo('.im-library-end', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.06 }, 0.9)
+    // 1. The first screen steps aside and the camera pulls back into the library.
+    tl.to('.im-open > *', { y: -40, autoAlpha: 0, stagger: 0.008, duration: 0.05, ease: 'power2.in' }, 0)
+      .to('.im-cue', { opacity: 0, duration: 0.03 }, 0)
+      .to(cam, { z: 1, duration: 0.22, ease: 'sine.inOut', onUpdate: shoot }, 0.01)
+      .fromTo('.im-glaze', { opacity: 0 }, { opacity: 1, duration: 0.12 }, 0.1)
+      .fromTo('.im-open-shade', { opacity: 1 }, { opacity: 0, duration: 0.06 }, 0.02)
+    // 2. In the room, the house tells its story.
+      .fromTo('.im-story-shade', { opacity: 0 }, { opacity: 1, duration: 0.05 }, 0.22)
+      .fromTo('.im-story', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.005 }, 0.235)
+      .fromTo('.im-story h2 .ln > span', { y: 0, yPercent: 105 }, { y: 0, yPercent: 0, stagger: 0.02, duration: 0.05, ease: 'power3.out' }, 0.24)
+      .fromTo('.im-story p', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.05 }, 0.27)
+      .fromTo('.im-story li', { opacity: 0, y: 30 }, { opacity: 1, y: 0, stagger: 0.015, duration: 0.05, ease: 'power3.out' }, 0.3)
+      .to('.im-story', { opacity: 0, y: -30, duration: 0.04, ease: 'power2.in' }, 0.45)
+      .to('.im-story-shade', { opacity: 0, duration: 0.04 }, 0.47)
+    // 3. The room dims to a showroom and the pieces come in.
+      .fromTo('.im-dim', { opacity: 0 }, { opacity: 1, duration: 0.06 }, 0.46)
+      .fromTo(r, { opacity: 1 }, { opacity: 0, duration: 0.03 }, 0.51)
+      .fromTo('.im-show', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.005 }, 0.495)
+      .fromTo('.im-library-head > *', { y: 40, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.01, duration: 0.05 }, 0.5)
+      .fromTo('.im-flow', { opacity: 0, y: 120 }, { opacity: 1, y: 0, duration: 0.07, ease: 'power2.out' }, 0.52)
+      .fromTo('.im-flow-caption', { opacity: 0 }, { opacity: 1, duration: 0.04 }, 0.56)
+      .fromTo('.im-library-end', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.04 }, 0.92)
+    el.querySelectorAll('[data-count]').forEach((n) => {
+      const o = { v: 0 }
+      tl.to(o, { v: +n.dataset.count, duration: 0.08, ease: 'power2.out', onUpdate: () => { n.textContent = Math.round(o.v) } }, 0.31)
+    })
+    return () => ScrollTrigger.removeEventListener('refreshInit', refit)
   })
+
   const p = PIECES[on]
   return (
-    <section className="im-library im-dark" id="library" data-land="0.2" ref={ref} aria-labelledby="im-library-h">
-      <img loading="lazy" decoding="async" className="im-library-bg" src="/media/rl-library.webp" srcSet={srcset('/media/rl-library.webp')} sizes="100vw" alt="" aria-hidden="true" />
-      <div className="im-library-head">
-        <h2 id="im-library-h" className="im-h2">From the current collection</h2>
-        <p className="im-lede">{RANGE} Four pieces from the studio floor.</p>
+    <section className="im-house im-dark" id="grounds" ref={ref} aria-labelledby="im-house-h">
+      <div className="im-stage">
+        <div className="im-room" ref={room}>
+          <img className="im-room-img" src="/media/rl-library.webp" alt="" aria-hidden="true" />
+          <div className="im-painting">
+            <video ref={vid} className="im-film" src={m ? '/film/horse-m.mp4' : '/film/horse.mp4'} poster={m ? '/film/horse-m.jpg' : '/film/horse.jpg'} muted loop playsInline autoPlay={!still} preload="auto" aria-hidden="true" />
+            <span className="im-glaze" aria-hidden="true" />
+          </div>
+        </div>
+        <div className="im-dim" aria-hidden="true" />
+        <div className="im-open-shade" aria-hidden="true" />
+        <div className="im-story-shade" aria-hidden="true" />
+        <div className="im-open">
+          <h1 id="im-house-h" className="im-open-h">Leather furniture, <em>made by hand</em> in Beirut since 1941.</h1>
+          <p className="im-open-p">Sofas, armchairs, Chesterfields and bespoke commissions for homes, hotels and cigar lounges, shipped across the GCC and worldwide.</p>
+          <div className="im-ctas">
+            <a className="im-btn im-btn-cream" href="#library" data-magnetic>See the collection</a>
+            <a className="im-link im-link-cream" href="#contact">Book a consultation <Arrow /></a>
+          </div>
+        </div>
+        <p className="im-cue" aria-hidden="true">Scroll to enter the house <span /></p>
       </div>
-      <ul className="im-flow">
-        {PIECES.map((x, k) => (
-          <li className="im-flow-card" key={x.name}>
-            <a href={wa(`Good day, I would like to know more about the ${x.name}.`)} target="_blank" rel="noreferrer" data-cursor="Enquire" aria-label={`Enquire about the ${x.name}`}>
-              {x.tag && <span className="im-tag">{x.tag}</span>}
-              <img loading="lazy" decoding="async" src={x.img} alt={x.name} />
-              <span className="im-flow-no" aria-hidden="true">{ROMAN[k]}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div className="im-flow-caption" aria-live="polite">
-        <p className="im-flow-name" key={p.name}><Chars text={p.name} /></p>
-        <p className="im-flow-count">{ROMAN[on]} <em>of IV</em>{p.tag && <span> <i /> {p.tag}</span>}</p>
+
+      <div className="im-story" id="hall" data-scene="grounds" data-land="0.36">
+        <h2 className="im-display">
+          <span className="ln"><span>Born in Beirut.</span></span>{' '}
+          <span className="ln"><span><em>No middlemen involved.</em></span></span>
+        </h2>
+        <p>Since 1941, Imapel has been where luxury meets personalisation. With roots in Beirut and Muscat, the house makes bespoke leather furniture by hand, in the finest Italian leather.</p>
+        <ul className="im-hall-3">
+          <li><strong><span data-count={YEARS}>{YEARS}</span> years</strong><span>Making leather furniture since 1941</span></li>
+          <li><strong><span data-count="400">400</span> and more</strong><span>Leather colours and textures</span></li>
+          <li><strong>For life</strong><span>Guarantee on frames and springs</span></li>
+        </ul>
       </div>
-      <a className="im-library-end im-link im-link-cream" href={CATALOGUE} target="_blank" rel="noreferrer">The full 2027 catalogue <Arrow /></a>
+
+      <div className="im-show" id="library" data-scene="grounds" data-land="0.6" aria-labelledby="im-library-h">
+        <div className="im-library-head">
+          <h2 id="im-library-h" className="im-h2">From the current collection</h2>
+          <p className="im-lede">{RANGE} Four pieces from the studio floor.</p>
+        </div>
+        <ul className="im-flow">
+          {PIECES.map((x, k) => (
+            <li className="im-flow-card" key={x.name}>
+              <a href={wa(`Good day, I would like to know more about the ${x.name}.`)} target="_blank" rel="noreferrer" data-cursor="Enquire" aria-label={`Enquire about the ${x.name}`}>
+                {x.tag && <span className="im-tag">{x.tag}</span>}
+                <img loading="lazy" decoding="async" src={x.img} alt={x.name} />
+                <span className="im-flow-no" aria-hidden="true">{ROMAN[k]}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className="im-flow-caption" aria-live="polite">
+          <p className="im-flow-name" key={p.name}><Chars text={p.name} /></p>
+          <p className="im-flow-count">{ROMAN[on]} <em>of IV</em>{p.tag && <span> <i /> {p.tag}</span>}</p>
+        </div>
+        <a className="im-library-end im-link im-link-cream" href={CATALOGUE} target="_blank" rel="noreferrer">The full 2027 catalogue <Arrow /></a>
+      </div>
     </section>
   )
 }
@@ -272,6 +295,7 @@ function Workshop() {
     const len = seam.getTotalLength()
     gsap.set(seam, { strokeDasharray: len, strokeDashoffset: len })
     tl.fromTo(el, { '--r': '54px' }, { '--r': '1600px', duration: 0.5, ease: 'power2.inOut' }, 0.05)
+      .fromTo('.im-workshop-night', { opacity: 1 }, { opacity: 0, duration: 0.14, ease: 'power1.inOut' }, 0.06)
       .to('.im-workshop-ring', { scale: 8, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0.05)
       .fromTo('.im-workshop-media video', { scale: 1.45 }, { scale: 1, duration: 0.6 }, 0.05)
       .to(seam, { strokeDashoffset: 0, duration: 0.9 }, 0)
@@ -280,7 +304,8 @@ function Workshop() {
       .fromTo('.im-nails i', { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, stagger: 0.016, duration: 0.05, ease: 'back.out(3)' }, 0.48)
   })
   return (
-    <section className="im-workshop" id="workshop" data-land="0.6" ref={ref} aria-labelledby="im-workshop-h">
+    <section className="im-workshop" id="workshop" data-land="0.6" data-night="200" ref={ref} aria-labelledby="im-workshop-h">
+      <i className="im-workshop-night" aria-hidden="true" />
       <svg className="im-seam" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <mask id="im-seam-m" maskUnits="userSpaceOnUse"><path className="im-seam-mask" d="M-20 300 C 240 140, 420 380, 720 230 S 1200 90, 1460 200" /></mask>
@@ -615,23 +640,28 @@ export default function App() {
 
   useEffect(() => {
     if (reduced()) return
-    // Where each room starts and ends, measured once per layout, so scrolling only compares numbers.
-    let ranges = [], footTop = Infinity, cur = { room: '', dark: null }
+    // The scroll position where each room begins, measured once per layout, so scrolling only compares numbers.
+    // A room inside a pinned scene (data-scene) begins partway through that scene's pin.
+    let marks = [], footTop = Infinity, cur = { room: '', dark: null }
     const measure = () => {
-      ranges = ROOMS.map(([id]) => {
+      // A room takes over when it reaches the header; one that opens in darkness keeps the header dark a moment longer.
+      const head = 70
+      marks = ROOMS.flatMap(([id]) => {
         const el = document.getElementById(id)
-        const box = el.parentElement.classList.contains('pin-spacer') ? el.parentElement : el
-        const r = box.getBoundingClientRect()
-        return [id, r.top + window.scrollY, r.bottom + window.scrollY, el.classList.contains('im-dark')]
-      })
+        const host = el.dataset.scene ? document.getElementById(el.dataset.scene) : el
+        const pin = ScrollTrigger.getAll().find((t) => t.trigger === host && t.pin)
+        const top = pin ? pin.start : el.getBoundingClientRect().top + window.scrollY
+        const at = id === 'grounds' ? -Infinity : el.dataset.scene && pin ? pin.start + (pin.end - pin.start) * (parseFloat(el.dataset.land) - 0.12) : top - head
+        const dark = !!el.closest('.im-dark')
+        const night = parseFloat(el.dataset.night || 0)
+        return night ? [[id, at, true], [id, top + night, dark]] : [[id, at, dark]]
+      }).sort((x, y) => x[1] - y[1])
       footTop = document.querySelector('.im-foot').getBoundingClientRect().top + window.scrollY
     }
     const locate = (y) => {
-      const mid = y + window.innerHeight / 2
       let room = cur.room, dark = cur.dark
-      const hit = ranges.find((r) => r[1] <= mid && r[2] > mid)
-      if (hit) { room = hit[0]; dark = hit[3] }
-      if (mid >= footTop) { room = 'contact'; dark = true }
+      for (const m of marks) if (m[1] <= y) { room = m[0]; dark = m[2] }
+      if (y + window.innerHeight / 2 >= footTop) { room = 'contact'; dark = true }
       if (room !== cur.room) { cur.room = room; setRoom(room) }
       if (dark !== cur.dark) { cur.dark = dark; setDark(dark) }
     }
@@ -654,6 +684,18 @@ export default function App() {
       m.addEventListener('pointermove', mv); m.addEventListener('pointerleave', lv)
       return () => { m.removeEventListener('pointermove', mv); m.removeEventListener('pointerleave', lv) }
     })
+    // Rooms stack as you go deeper: the one you leave darkens under the one sliding over it.
+    const rooms = [...document.querySelectorAll('#main > section, #main > .pin-spacer > section'), document.querySelector('.im-foot')]
+    for (let i = 1; i < rooms.length - 1; i++) {
+      const cur = rooms[i], next = rooms[i + 1]
+      const veil = document.createElement('i')
+      veil.className = 'im-sink'
+      veil.setAttribute('aria-hidden', 'true')
+      cur.appendChild(veil)
+      next.classList.add('im-rises')
+      sts.push(ScrollTrigger.create({ trigger: next, start: 'top bottom', end: 'top 15%', onUpdate: (s) => { veil.style.opacity = (s.progress * 0.62).toFixed(3) } }))
+      sts.push({ kill: () => veil.remove() })
+    }
     const onLoad = () => ScrollTrigger.refresh()
     window.addEventListener('load', onLoad)
     return () => { sts.forEach((s) => s.kill()); offs.forEach((o) => o()); window.removeEventListener('load', onLoad); ScrollTrigger.removeEventListener('refresh', onRefresh) }
@@ -699,9 +741,7 @@ export default function App() {
       </nav>
 
       <main id="main">
-        <Grounds open={open} />
-        <Library />
-        <Hall />
+        <House />
         <Workshop />
         <Services />
         <Leathers />
