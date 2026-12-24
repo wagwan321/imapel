@@ -19,7 +19,7 @@ export function startSmoothScroll() {
   const calm = reduced()
   let tick = null
   if (!calm) {
-    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, smoothWheel: true })
+    lenis = new Lenis({ lerp: 0.13, wheelMultiplier: 1, smoothWheel: true })
     window.__lenis = lenis
     lenis.on('scroll', ScrollTrigger.update)
     tick = (t) => lenis.raf(t * 1000)
